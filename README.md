@@ -24,3 +24,14 @@ samples, guidance on mobile development, and a full API reference.
 
 # flutter delevelop version
 => 3.35.7
+
+# Find device for run on flutter
+
+=> flutter devices
+it will list all device
+---SM A217F (mobile) • R58N73RJF4Z • android-arm64 • Android 12 (API 31)
+
+==>flutter run -d R58N73RJF4Z
+
+flutter run -d 4MTYD25215400993
+flutter run -d chrome
