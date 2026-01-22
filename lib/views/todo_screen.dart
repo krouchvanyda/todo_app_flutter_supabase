@@ -46,9 +46,12 @@ class _TodoScreenState extends State<TodoScreen> {
 
   @override
   Widget build(BuildContext context) {
-    return Scaffold(
-      appBar: AppBar(title: const Text('Todos (BLoC)'), centerTitle: true),
-      body: BlocBuilder<TodoBloc, TodoState>(
+    return BlocProvider(
+      create: (context) => TodoBloc()..add(LoadTodos()),
+      child: BlocConsumer<TodoBloc, TodoState>(
+        listener: (context, state) {
+          // TODO: implement listener
+        },
         builder: (context, state) {
           if (state is TodoLoading) {
             /// bloc loading todo list
@@ -65,122 +68,132 @@ class _TodoScreenState extends State<TodoScreen> {
             /// bloc load todo list success
             todoList = state.todos;
           }
-          return Container(
-            margin: EdgeInsets.all(10),
-            child: Column(
-              children: [
-                /// bloc search filter
-                AppInputTextFieldWidget(
-                  controller: searchController,
-                  hintText: 'Search',
-                  leftIcon: true,
-                  onChange: (String value) {
-                    _searchTime
-                        .cancel(); // Cancel the previous timer when the text changes
-                    _searchTime = Timer(const Duration(seconds: 1), () {
-                      context.read<TodoBloc>().add(SearchTodoEvent(value));
-                    });
-                  },
-                  onSubmitted: (String value) {},
-                ),
-
-                /// bloc add or update
-                Container(
-                  margin: EdgeInsets.symmetric(vertical: 10),
-                  child: Row(
-                    children: [
-                      Expanded(
-                        child: AppInputTextFieldWidget(
-                          controller: titleController,
-                          hintText: 'Input title',
-                          onChange: (String value) {},
-                          onSubmitted: (String value) {},
-                        ),
-                      ),
-
-                      GestureDetector(
-                        onTap: () {
-                          /// bloc no text input
-                          if (titleController.text.trim().isEmpty) {
-                            return;
-                          }
-                          if (todoItem.id.isNotEmpty) {
-                            context.read<TodoBloc>().add(
-                              UpdateTodoEvent(
-                                id: todoItem.id,
-                                title: titleController.text.trim(),
-                                description: todoItem.description ?? '',
-                              ),
-                            );
-                          } else {
-                            /// bloc add todo list
-                            context.read<TodoBloc>().add(
-                              AddTodoEvent(
-                                titleController.text.trim(),
-                                'From BLoC',
-                              ),
-                            );
-                          }
-                          titleController.clear();
-                          todoItem = TodoModel(
-                            id: '',
-                            title: '',
-                            description: "",
-                            isCompleted: false,
-                          );
-                        },
-                        child: Container(
-                          margin: EdgeInsets.only(left: 10),
-                          decoration: BoxDecoration(
-                            color: Colors.blue,
-                            borderRadius: BorderRadius.all(Radius.circular(6)),
-                          ),
-                          padding: EdgeInsets.symmetric(
-                            horizontal: 10,
-                            vertical: 12,
-                          ),
-                          child: Text(
-                            todoItem.id.isNotEmpty ? "Update" : 'Add',
-                            style: TextStyle(color: Colors.white),
-                          ),
-                        ),
-                      ),
-                    ],
+          return Scaffold(
+            appBar: AppBar(
+              title: const Text('Todos (BLoC)'),
+              centerTitle: true,
+            ),
+            body: Container(
+              margin: EdgeInsets.all(10),
+              child: Column(
+                children: [
+                  /// bloc search filter
+                  AppInputTextFieldWidget(
+                    controller: searchController,
+                    hintText: 'Search',
+                    leftIcon: true,
+                    onChange: (String value) {
+                      _searchTime
+                          .cancel(); // Cancel the previous timer when the text changes
+                      _searchTime = Timer(const Duration(seconds: 1), () {
+                        context.read<TodoBloc>().add(SearchTodoEvent(value));
+                      });
+                    },
+                    onSubmitted: (String value) {},
                   ),
-                ),
 
-                /// bloc todo list
-                Builder(
-                  builder: (context) {
-                    if (todoList.isEmpty) {
-                      return const Center(child: Text('No todos'));
-                    }
+                  /// bloc add or update
+                  Container(
+                    margin: EdgeInsets.symmetric(vertical: 10),
+                    child: Row(
+                      children: [
+                        Expanded(
+                          child: AppInputTextFieldWidget(
+                            controller: titleController,
+                            hintText: 'Input title',
+                            onChange: (String value) {},
+                            onSubmitted: (String value) {},
+                          ),
+                        ),
 
-                    return Expanded(
-                      child: TodoListWidget(
-                        todoList: todoList,
-                        onChangeCheckbox: (bool? value, String id) {
-                          context.read<TodoBloc>().add(
-                            ToggleTodoEvent(id, value ?? false),
-                          );
-                        },
-                        onUpdateTodo: (TodoModel data) {
-                          todoItem = data;
-                          titleController.text = data.title;
-                        },
-                        onDeleteTodo: (String id) {
-                          CustomDeleteConfirmDialog.show(
-                            context: context,
-                            onConfirm: () {
-                              context.read<TodoBloc>().add(DeleteTodoEvent(id));
-                            },
-                          );
-                        },
-                      ),
-                    );
-                  },
-                ),
-              ],
+                        GestureDetector(
+                          onTap: () {
+                            /// bloc no text input
+                            if (titleController.text.trim().isEmpty) {
+                              return;
+                            }
+                            if (todoItem.id.isNotEmpty) {
+                              context.read<TodoBloc>().add(
+                                UpdateTodoEvent(
+                                  id: todoItem.id,
+                                  title: titleController.text.trim(),
+                                  description: todoItem.description ?? '',
+                                ),
+                              );
+                            } else {
+                              /// bloc add todo list
+                              context.read<TodoBloc>().add(
+                                AddTodoEvent(
+                                  titleController.text.trim(),
+                                  'From BLoC',
+                                ),
+                              );
+                            }
+                            titleController.clear();
+                            todoItem = TodoModel(
+                              id: '',
+                              title: '',
+                              description: "",
+                              isCompleted: false,
+                            );
+                          },
+                          child: Container(
+                            margin: EdgeInsets.only(left: 10),
+                            decoration: BoxDecoration(
+                              color: Colors.blue,
+                              borderRadius: BorderRadius.all(
+                                Radius.circular(6),
+                              ),
+                            ),
+                            padding: EdgeInsets.symmetric(
+                              horizontal: 10,
+                              vertical: 12,
+                            ),
+                            child: Text(
+                              todoItem.id.isNotEmpty ? "Update" : 'Add',
+                              style: TextStyle(color: Colors.white),
+                            ),
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+
+                  /// bloc todo list
+                  Builder(
+                    builder: (context) {
+                      if (todoList.isEmpty) {
+                        return const Center(child: Text('No todos'));
+                      }
+
+                      return Expanded(
+                        child: TodoListWidget(
+                          todoList: todoList,
+                          onChangeCheckbox: (bool? value, String id) {
+                            context.read<TodoBloc>().add(
+                              ToggleTodoEvent(id, value ?? false),
+                            );
+                          },
+                          onUpdateTodo: (TodoModel data) {
+                            todoItem = data;
+                            titleController.text = data.title;
+                          },
+                          onDeleteTodo: (String id) {
+                            CustomDeleteConfirmDialog.show(
+                              context: context,
+                              onConfirm: () {
+                                context.read<TodoBloc>().add(
+                                  DeleteTodoEvent(id),
+                                );
+                              },
+                            );
+                          },
+                        ),
+                      );
+                    },
+                  ),
+                ],
+              ),
             ),
           );
         },
