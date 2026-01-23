@@ -31,11 +31,13 @@ class _TodoScreenState extends State<TodoScreen> {
   );
   List<TodoModel> todoList = [];
   late Timer _searchTime;
+  bool isEdit = false;
+  
 
   @override
   void initState() {
     super.initState();
-    _searchTime = Timer(const Duration(milliseconds: 0), () {});
+    _searchTime = Timer(const Duration(milliseconds: 10), () {});
   }
 
   @override
@@ -112,7 +114,7 @@ class _TodoScreenState extends State<TodoScreen> {
                             if (titleController.text.trim().isEmpty) {
                               return;
                             }
-                            if (todoItem.id.isNotEmpty) {
+                            if (isEdit) {
                               context.read<TodoBloc>().add(
                                 UpdateTodoEvent(
                                   id: todoItem.id,
@@ -136,11 +138,12 @@ class _TodoScreenState extends State<TodoScreen> {
                               description: "",
                               isCompleted: false,
                             );
+                            isEdit = false;
                           },
                           child: Container(
                             margin: EdgeInsets.only(left: 10),
                             decoration: BoxDecoration(
-                              color: Colors.blue,
+                              color: isEdit ? Colors.blue : Colors.green,
                               borderRadius: BorderRadius.all(
                                 Radius.circular(6),
                               ),
@@ -150,7 +153,7 @@ class _TodoScreenState extends State<TodoScreen> {
                               vertical: 12,
                             ),
                             child: Text(
-                              todoItem.id.isNotEmpty ? "Update" : 'Add',
+                              isEdit ? "Update" : 'Add',
                               style: TextStyle(color: Colors.white),
                             ),
                           ),
@@ -177,11 +180,25 @@ class _TodoScreenState extends State<TodoScreen> {
                           onUpdateTodo: (TodoModel data) {
                             todoItem = data;
                             titleController.text = data.title;
+                            isEdit = true;
+                            setState(() {
+                              
+                            });
                           },
                           onDeleteTodo: (String id) {
                             CustomDeleteConfirmDialog.show(
                               context: context,
                               onConfirm: () {
+                                if(isEdit && todoItem.id.isNotEmpty && todoItem.id == id){
+                                  titleController.clear();
+                                  todoItem = TodoModel(
+                                    id: '',
+                                    title: '',
+                                    description: "",
+                                    isCompleted: false,
+                                  );
+                                  isEdit = false;
+                                }
                                 context.read<TodoBloc>().add(
                                   DeleteTodoEvent(id),
                                 );
