@@ -22,7 +22,6 @@ class TodoBloc extends Bloc<TodoEvent, TodoState> {
     emit(TodoLoading());
     try {
       final todos = await repository.fetchTodos();
-      print("print----------------> ${todos.length}");
       emit(TodoLoaded(todos));
     } catch (e) {
       emit(TodoError(e.toString()));

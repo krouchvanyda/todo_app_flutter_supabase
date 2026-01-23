@@ -35,3 +35,18 @@ it will list all device
 
 flutter run -d 4MTYD25215400993
 flutter run -d chrome
+
+
+# Need to add this for another network access on react native project
+
+<uses-permission android:name="android.permission.INTERNET"/>
+
+<uses-permission android:name="android.permission.ACCESS_NETWORK_STATE"/>
+
+
+# Command for run release on device
+
+=> flutter run --release (it run release on device)
+
+# Command for run release apk
+=> flutter build apk --release
